@@ -3,7 +3,7 @@
 #   {"question": "...", "file": "exact PDF file name", "page": "12"}
 # "page" is the page_label (the page number the PDF viewer shows). A question passes
 # if the answer cites at least one source from that file and page.
-# Usage: uv run python smoke_test.py
+# Usage: uv run python smoke_test.py [questions.jsonl]   (default: eval/smoke.jsonl)
 import json
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ from pathlib import Path
 import config
 from query import answer, cited, open_index
 
-SMOKE_FILE = Path("eval/smoke.jsonl")
+SMOKE_FILE = Path(sys.argv[1] if len(sys.argv) > 1 else "eval/smoke.jsonl")
 PASS_MARK = 3
 
 
