@@ -4,7 +4,7 @@ Ask questions about Mandera County's public budgets, development plans (CIDPs, A
 
 Built with [LlamaIndex](https://www.llamaindex.ai/), Chroma and MiniLM embeddings.
 
-> **Status (10 Nov 2026): Week 2, first full index.** All 449 text PDFs are indexed and the system answers with page citations. It doesn't yet pick the right financial year by itself, so questions that name a year often retrieve other years' documents. A year filter and hybrid search are next. Measured results are in [notes.md](notes.md).
+> **Status (10 Nov 2026): Week 2, first full index.** All 439 text PDFs are indexed and the system answers with page citations. It doesn't yet pick the right financial year by itself, so questions that name a year often retrieve other years' documents. A year filter and hybrid search are next. Measured results are in [notes.md](notes.md).
 
 ## The corpus
 
@@ -13,14 +13,14 @@ Built with [LlamaIndex](https://www.llamaindex.ai/), Chroma and MiniLM embedding
 | | PDFs | Pages |
 |---|---|---|
 | Collected | 552 | 21,207 |
-| **Indexed (text PDFs)** | **449** | **18,405** |
+| **Indexed (text PDFs)** | **439** | **17,549** |
 | Left out: scanned images (OCR planned for Week 10) | 97 | |
-| Left out: duplicate copies | 5 | |
+| Left out: duplicate copies (same name, or same text under another name) | 15 | |
 | Left out: not about Mandera | 1 | |
 
 Of the collected PDFs, 140 are county budget and planning documents covering FY 2013/14 to FY 2027/28: budgets, budget implementation reports, ADPs, CIDPs, fiscal strategy papers, CBROPs, revenue documents and audits. The rest are drought bulletins (189), research papers (118), humanitarian reports (50) and other county documents. 27 of the budget and planning documents are scanned, including the CIDP 2023–2027, so they aren't searchable yet.
 
-**The index:** 61,320 chunks of 256 tokens. A full build takes about 12 minutes on a laptop CPU, and a rerun only re-embeds changed files.
+**The index:** 58,444 chunks of 256 tokens. A full build takes about 12 minutes on a laptop CPU, and a rerun only re-embeds changed files.
 
 The PDFs and the index are not in this repo.
 
