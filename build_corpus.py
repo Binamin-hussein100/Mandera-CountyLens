@@ -18,6 +18,21 @@ CORPUS_DIR = Path(os.getenv("CORPUS_DIR") or "corpus")
 INVENTORY = "inventory.csv"
 NOT_MANDERA = {"JS_DOM_Group_Project.pdf"}  # text PDFs that are off-topic
 
+# Same document under a different name (different bytes, so inventory.py can't see it).
+# Found by comparing text (91-100% identical); see notes.md. {copy to skip: copy kept}
+NEAR_DUPLICATES = {
+    "MANDERA PBB 20222023 (1) (id 462).pdf": "Mandera County Programme Based Budget 2022-2023.pdf",
+    "CBROP 2025.pdf": "Mandera County Budget Review and Outlook Paper 2025.pdf",
+    "Mandera County Fiscal Strategy Paper 2019 (KIPPRA repository).pdf": "Mandera County Fiscal Strategy Paper 2019.pdf",
+    "County Annual Development Plan FY 2025-2026.pdf": "Mandera County Annual Development Plan 2025-2026.pdf",
+    "Annual Development Plan 2024-25.pdf": "Mandera County Annual Development Plan 2024-2025.pdf",
+    "2014-12-09 Mandera County- Drought Early Warning Bulletin for November 2014.pdf": "2014-11 Mandera drought early warning bulletin.pdf",
+    "2015-05-20 Mandera County- Drought Early Warning Bulletin for April 2015.pdf": "2015-04 Mandera drought early warning bulletin.pdf",
+    "2021-11-11 Mandera County- Drought Early Warning Bulletin for October 2021.pdf": "2021-10 Mandera drought early warning bulletin.pdf",
+    "2025-11-13 Multi-Sector Needs Assessment (MSNA)- Host Communities and Affected Populations in Garissa, Mandera, Marsabit & Turkana Counties - June 202.pdf": "REACH MSNA host communities factsheet June 2025.pdf",
+    "The effects of contractual requirements on financial perforance of mandera county government head office project.pdf": "The effects of contractual requirements on financial performance of Mandera county goverment head office project.pdf",
+}
+
 
 def skip_reason(row):
     """Why a PDF is left out, or "" if it goes into the corpus."""
@@ -25,7 +40,7 @@ def skip_reason(row):
         return "broken"
     if row["scanned"] == "True":
         return "scanned"
-    if row["duplicate_of"] or row["same_name_as"]:
+    if row["duplicate_of"] or row["same_name_as"] or Path(row["file"]).name in NEAR_DUPLICATES:
         return "duplicate"
     if Path(row["file"]).name in NOT_MANDERA:
         return "not about Mandera"
@@ -52,12 +67,15 @@ def main():
         shutil.copy2(src, dst)
         copied += 1
 
+    # Remove copies in corpus/ that are no longer selected (the originals in RAW_DIR stay).
     names = {Path(r["file"]).name for r in keep}
-    extra = sorted(p.name for p in CORPUS_DIR.glob("*.pdf") if p.name not in names)
+    extra = sorted(p for p in CORPUS_DIR.glob("*.pdf") if p.name not in names)
+    for p in extra:
+        p.unlink()
     total = len(list(CORPUS_DIR.glob("*.pdf")))
-    print(f"Copied {copied} new PDFs. {CORPUS_DIR}/ now holds {total} PDFs.")
-    if extra:
-        print(f"Warning: {len(extra)} PDFs in {CORPUS_DIR}/ are no longer selected (not deleted): {extra[:5]}")
+    print(f"Copied {copied} new PDFs, removed {len(extra)} no longer selected. {CORPUS_DIR}/ now holds {total} PDFs.")
+    for p in extra:
+        print(f"  removed: {p.name}")
 
 
 if __name__ == "__main__":
